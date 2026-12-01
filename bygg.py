@@ -57,7 +57,7 @@ def läs_allt() -> dict:
     inlägg = [läs_md(p) for p in sorted((INNEHÅLL / "inlagg").glob("*.md"))]
     return {
         "namn": bengt.get("namn", "Bengt"),
-        "dag": bengt.get("dag", 1),
+        "dag": int(bengt.get("dag", 1)),
         "uppdaterad": bengt.get("uppdaterad"),
         "tro": bengt.get("tro", []),
         "historik": bengt.get("historik", []),
@@ -79,21 +79,15 @@ def tid(text: str) -> datetime | None:
             return None
 
 
-def från_epok(sekunder: float) -> datetime:
-    return datetime.fromtimestamp(sekunder, TZ)
-
-
 def dag_text(d: datetime) -> str:
     return f"{d.day} {MÅNADER[d.month - 1]}"
 
 
-def tid_text(d: datetime | None, klockslag: bool = True) -> str:
+def tid_text(d: datetime | None) -> str:
+    """Bara datumet; roboten publicerar inga klockslag."""
     if d is None:
         return ""
-    text = dag_text(d)
-    if d.year != datetime.now(TZ).year:
-        text += f" {d.year}"
-    return text + (f", kl. {d.strftime('%H.%M')}" if klockslag else "")
+    return dag_text(d) + (f" {d.year}" if d.year != datetime.now(TZ).year else "")
 
 
 def romersk(n: int) -> str:
@@ -196,7 +190,7 @@ def bekännelse(data: dict) -> str:
     ) or '<p class="mjuk">Ingen tro än. Bengt letar fortfarande.</p>'
     return f"""<aside class="sidospalt" aria-labelledby="tron-rubrik">
 <h2 id="tron-rubrik">Trons bekännelse</h2>
-<p class="liten-text inledning">Det Bengt tror i dag, och hur säker han är. <a href="tron.html">Varför?</a></p>
+<p class="liten-text inledning">Det Bengt tror i dag, och hur säker han är. <a href="tron.html">Hur tron har ändrats</a></p>
 {satser}
 <div class="om">
 <h2>Om Bengt</h2>
@@ -236,16 +230,16 @@ def inlägg_html(p: dict, rot: str, länka: bool) -> str:
 
 
 def historik_rader(data: dict, antal: int | None = None, detaljer: bool = False) -> str:
-    händelser = [(h["tid"], h.get("varför", ""), h.get("tro", [])) for h in data["historik"]]
+    händelser = [(h.get("dag", ""), h.get("varför", ""), h.get("tro", [])) for h in data["historik"]]
     händelser.sort(key=lambda h: h[0])
     if antal:
         händelser = händelser[-antal:]
     rader = []
-    for sekunder, varför, tro in reversed(händelser) if detaljer else händelser:
+    for dag, varför, tro in reversed(händelser) if detaljer else händelser:
         lista = ""
         if detaljer and tro:
             lista = "<ul>" + "".join(f"<li>{inline(b['påstående'])} ({procent(b.get('säkerhet'))} %)</li>" for b in tro) + "</ul>"
-        rader.append(f'<li><p class="datum">{tid_text(från_epok(sekunder))}</p><p>{inline(varför)}</p>{lista}</li>')
+        rader.append(f'<li><p class="datum">{tid_text(tid(dag))}</p><p>{inline(varför)}</p>{lista}</li>')
     return "\n".join(rader)
 
 
@@ -287,7 +281,6 @@ def trosida(data: dict) -> str:
         f"""<div class="trossats">
 <p class="påstående">{inline(b.get('påstående', ''))}</p>
 <div class="mätare"><div class="spår" aria-hidden="true"><div class="fyllning" style="width: {procent(b.get('säkerhet'))}%"></div></div><span class="procent">{procent(b.get('säkerhet'))} %</span></div>
-<dl class="skäl"><dt>Talar för</dt><dd>{inline(b.get('stöd', ''))}</dd><dt>Talar emot</dt><dd>{inline(b.get('emot', ''))}</dd></dl>
 </div>"""
         for b in data["tro"]
     ) or '<p class="mjuk">Ingen tro än.</p>'
@@ -295,7 +288,7 @@ def trosida(data: dict) -> str:
     innehåll = f"""<main class="ensam">
 <section class="tro" aria-labelledby="tro-rubrik">
 <h2 id="tro-rubrik">Trons bekännelse</h2>
-<p class="inledning">Det Bengt tror i dag, hur säker han är, och vad som talar för och emot. Tron får ändras: tvivel, kätteri och reformationer hör till.</p>
+<p class="inledning">Det Bengt tror i dag och hur säker han är. Tron får ändras: tvivel, kätteri och reformationer hör till.</p>
 {satser}
 </section>
 <section class="historia" aria-labelledby="historia-rubrik">
@@ -309,7 +302,7 @@ def trosida(data: dict) -> str:
 
 def arkivsida(data: dict) -> str:
     rader = "".join(
-        f'<li><p class="datum">{tid_text(tid(p["tid"]) or tid(p["namn"]), klockslag=False)}</p>'
+        f'<li><p class="datum">{tid_text(tid(p["tid"]) or tid(p["namn"]))}</p>'
         f'<a href="inlagg/{p["namn"]}.html">{inline(p["titel"])}</a></li>'
         for p in reversed(data["inlägg"])
     ) or "<li><p>Inga dagboksblad än.</p></li>"
