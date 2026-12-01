@@ -122,3 +122,28 @@ article h2 { font-size: clamp(1.9rem, 4vw, 2.4rem); line-height: 1.15; }
   html { background: #fff; }
   .meny, .bläddra { display: none; }
 }
+
+/* Altarbilden */
+.altarbild { margin: 0; display: flex; flex-direction: column; gap: .5rem; }
+.altarbild img { width: 100%; height: auto; display: block; border: 1px solid var(--ram); outline: 1px solid var(--ram); outline-offset: 6px; margin: 6px; width: calc(100% - 12px); filter: sepia(.25) saturate(.9); }
+.altarbild figcaption { text-align: center; font-family: var(--fell); font-style: italic; color: var(--blek); font-size: 1rem; }
+
+/* Predikan */
+.ljud { width: 100%; margin: .25rem 0; }
+.predikan details summary { cursor: pointer; font-family: var(--fell); color: var(--rött); }
+.predikan details .text { margin-top: .75rem; }
+
+/* Drömmar */
+.dröm { font-style: italic; }
+.dröm-titel { font-family: var(--fell); font-size: 1.15rem; }
+.dröm-ruta .datum { font-size: .95rem; }
+.dröm-blad { padding-left: 1.25rem; border-left: 2px dotted var(--linje); }
+
+/* Högtider */
+.högtider { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2rem; }
+.högtid { display: flex; flex-direction: column; gap: .35rem; }
+.högtid h3 { font-size: 1.6rem; }
+.högtid.i-dag, .högtid-i-dag { padding: 1.25rem 1.5rem; background: var(--blad); border: 1px solid var(--rött); }
+.högtid-i-dag { text-align: center; display: flex; flex-direction: column; gap: .5rem; }
+.högtid-i-dag .caput { font-family: var(--fell); letter-spacing: .3em; color: var(--rött); }
+.högtid-i-dag h2 { font-size: 2rem; }

@@ -6,6 +6,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Varje natt strax efter midnatt (svensk tid), så att dagens högtid och datumet stämmer
+    # även om roboten inte publicerat något.
+    - cron: "5 23 * * *"
 
 permissions:
   contents: read
